@@ -1,0 +1,70 @@
+# Aion v1 — locked configuration
+# Do not modify without human sign-off. See docs/plan.md Phase 0 and docs/research/ for sourcing.
+
+model:
+  architecture: tinyllama_style
+  n_layers: 22
+  d_model: 2048
+  n_heads: 32
+  n_kv_groups: 4          # GQA
+  intermediate_size: 5632  # SwiGLU
+  context_length: 2048
+  vocab_size: 32000
+
+tokenizer:
+  source: llama2           # reuse existing, do not train custom for v1
+  vocab_size: 32000
+  special_tokens:
+    - "<|endoftext|>"
+    - "<|pad|>"
+
+data:
+  target_total_tokens: 20_000_000_000   # ~20B tokens, ~32-48GB
+  mix:
+    code: 0.475      # 45-50%, StarCoderData subset, language-stratified
+    text: 0.325      # 30-35%, SlimPajama subset
+    math: 0.20       # 20%, FineMath-4plus / OpenWebMath
+  code_languages_priority:
+    - python
+    - javascript
+    - java
+    - cpp
+    - sql
+    - typescript
+    - go
+    - rust
+    - c
+    - html
+    - css
+    - shell
+    - csharp
+    - php
+    - ruby
+
+training:
+  optimizer: adamw
+  betas: [0.9, 0.95]
+  weight_decay: 0.1
+  learning_rate: 4.0e-4
+  lr_schedule: cosine
+  warmup_steps: 2000
+  gradient_clip_norm: 1.0
+  batch_size_tokens: 2_097_152   # 2M tokens effective batch
+
+precision:
+  t4: fp16_mixed        # GradScaler required; T4 has no native bf16 tensor core support
+  tpu_v5e8: bf16_mixed  # native support, no loss scaling needed
+
+experimental_flags:      # togglable, test on validation slice before locking for full run
+  gqa_qk_norm: false
+  z_loss: false
+  z_loss_coefficient: 1.0e-4
+
+compute:
+  primary: kaggle_tpu_v5e8   # ~20hr/week quota, use first
+  fallback: kaggle_t4x2      # ~30hr/week quota, use when TPU quota exhausted
+  emergency_fallback: local_cpu   # sanity checks only, not real training
+
+timeline:
+  target_days: 30
+  max_days: 37
