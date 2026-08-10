@@ -1,0 +1,8 @@
+# Kaggle TPU v5e usually provides torch_xla/PJRT already.
+# Keep the environment's preinstalled torch/torch_xla/libtpu stack unless you
+# have a specific reason to pin it. Blindly upgrading these packages is a good
+# way to make a TPU notebook spend its life arguing with itself.
+pyyaml>=6.0
+numpy>=1.26
+safetensors>=0.4
+transformers>=4.45
